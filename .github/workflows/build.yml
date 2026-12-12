@@ -21,11 +21,17 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
-      - name: Ensure Gradle wrapper is executable
-        run: chmod +x ./gradlew
-
-      - name: Build Fabric Mod JAR
-        run: ./gradlew build --no-daemon
+      - name: Setup Gradle & Build Fabric Mod JAR
+        run: |
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew build --no-daemon
+          else
+            GRADLE_VER="8.12"
+            curl -fsSL "https://services.gradle.org/distributions/gradle-${GRADLE_VER}-bin.zip" -o gradle.zip
+            unzip -q gradle.zip
+            ./gradle-${GRADLE_VER}/bin/gradle build --no-daemon
+          fi
 
       - name: Upload Mod JAR Artifact
         uses: actions/upload-artifact@v4
